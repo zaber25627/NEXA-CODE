@@ -1,0 +1,89 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "admins": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      "$a": { ".write": "root.child('admins').child(auth.uid).val() === 'super' || root.child('admins').child(auth.uid).val() === true" }
+    },
+    "adminSecrets": {
+      ".read": "root.child('admins').child(auth.uid).val() === 'super' || root.child('admins').child(auth.uid).val() === true",
+      ".write": "root.child('admins').child(auth.uid).val() === 'super' || root.child('admins').child(auth.uid).val() === true"
+    },
+    "adminLogs": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      ".indexOn": ["ts"],
+      "$id": { ".write": "auth != null && root.child('admins').child(auth.uid).exists() && !data.exists()" }
+    },
+
+    "config": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+    "paymentMethods": { ".read": "auth != null", ".write": "auth != null && root.child('admins').child(auth.uid).exists()" },
+    "vipPlans":       { ".read": "auth != null", ".write": "auth != null && root.child('admins').child(auth.uid).exists()" },
+    "announcements":  { ".read": "auth != null", ".write": "auth != null && root.child('admins').child(auth.uid).exists()" },
+    "vpn": {
+      "config": { ".read": "auth != null", ".write": "auth != null && root.child('admins').child(auth.uid).exists()" },
+      "plans":  { ".read": "auth != null", ".write": "auth != null && root.child('admins').child(auth.uid).exists()" },
+      "access": { "$uid": { ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())", ".write": "auth != null && root.child('admins').child(auth.uid).exists()" } }
+    },
+    "giveaways": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+    "promoCodes": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+    "promoRedemptions": { ".read": "auth != null && root.child('admins').child(auth.uid).exists()" },
+    "refTaskCompletions": { ".read": "auth != null && root.child('admins').child(auth.uid).exists()" },
+
+    "users": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      ".indexOn": ["totalEarned", "referrals", "joinedAt"],
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "notifLastRead":  { ".write": "auth != null && auth.uid === $uid", ".validate": "newData.isNumber()" },
+        "rewardLastRead": { ".write": "auth != null && auth.uid === $uid", ".validate": "newData.isNumber()" }
+      }
+    },
+    "transactions":        { "$uid": { ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())", ".indexOn": ["ts", "type"] } },
+    "rewardNotifications": { "$uid": { ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())", ".indexOn": ["ts"] } },
+    "referrals":           { "$uid": { ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())" } },
+    "vipHistory":          { "$uid": { ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())" } },
+
+    "notifications": {
+      "global": { ".read": "auth != null", ".indexOn": ["ts"], ".write": "auth != null && root.child('admins').child(auth.uid).exists()" },
+      "users": {
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())",
+          ".indexOn": ["ts"],
+          ".write": "auth != null && root.child('admins').child(auth.uid).exists()",
+          "$nid": { "read": { ".write": "auth != null && auth.uid === $uid", ".validate": "newData.isBoolean()" } }
+        }
+      }
+    },
+    "notifReads": { "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid" } },
+
+    "withdrawals": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      ".indexOn": ["status", "userId", "timestamp"]
+    },
+
+    "leaderboard": { ".read": "auth != null" },
+    "periodScores": { "$p": { "$k": { "$uid": { ".read": "auth != null && auth.uid === $uid" } } }, ".read": "auth != null && root.child('admins').child(auth.uid).exists()" },
+    "leaderboardPaid": { ".read": "auth != null && root.child('admins').child(auth.uid).exists()" },
+    "stats": { ".read": "auth != null && root.child('admins').child(auth.uid).exists()" },
+
+    "deviceBindings":  { ".read": "auth != null && root.child('admins').child(auth.uid).exists()" },
+    "deviceProfiles":  { ".read": "auth != null && root.child('admins').child(auth.uid).exists()" },
+    "deviceRequests":  { "$uid": { ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())" }, ".read": "auth != null && root.child('admins').child(auth.uid).exists()" },
+    "suspiciousLogs":  { ".read": "auth != null && root.child('admins').child(auth.uid).exists()", ".indexOn": ["ts"] },
+
+    "adSessions": {},
+    "gameState": {},
+    "migration": { ".read": "auth != null && root.child('admins').child(auth.uid).exists()" }
+  }
+}
